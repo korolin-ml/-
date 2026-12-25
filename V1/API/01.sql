@@ -1,0 +1,13 @@
+CREATE TABLE config(id INTEGER PRIMARY KEY CHECK(id=1),day TEXT NOT NULL, minute INTEGER NOT NULL CHECK(minute BETWEEN 0 AND 1439));
+CREATE TABLE person(code TEXT PRIMARY KEY, alias TEXT NOT NULL, cap INTEGER NOT NULL DEFAULT 3 CHECK(cap>0), active INTEGER DEFAULT 1 CHECK(active IN(0,1)));
+CREATE TABLE dossier(id INTEGER PRIMARY KEY,owner TEXT NOT NULL REFERENCES person(code), state TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0 CHECK(version >= 0), rule INTEGER NOT NULL, payload TEXT NOT NULL, message TEXT NOT NULL DEFAULT '');
+CREATE TABLE revision(case_id INTEGER REFERENCES dossier, version INTEGER, state TEXT NOT NULL, payload TEXT NOT NULL, message TEXT NOT NULL, PRIMARY KEY(case_id,version));
+CREATE TABLE receipt(commandId TEXT PRIMARY KEY, actor TEXT NOT NULL, request TEXT NOT NULL, response TEXT NOT NULL);
+CREATE TABLE event(id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, kind TEXT NOT NULL, case_id INTEGER REFERENCES dossier, version INTEGER, was TEXT, now TEXT, details TEXT NOT NULL, commandId TEXT NOT NULL REFERENCES receipt(commandId) DEFERRABLE INITIALLY DEFERRED, FOREIGN KEY(case_id,version) REFERENCES revision(case_id,version));
+CREATE INDEX event_case ON event(case_id,id);
+CREATE TABLE decision(id INTEGER PRIMARY KEY,case_id INTEGER NOT NULL REFERENCES dossier,version INTEGER NOT NULL, subject TEXT NOT NULL,result TEXT NOT NULL,note TEXT NOT NULL,FOREIGN KEY(case_id,version) REFERENCES revision(case_id,version));
+CREATE TABLE room(code TEXT PRIMARY KEY, title TEXT NOT NULL, opens INTEGER NOT NULL, closes INTEGER NOT NULL, active INTEGER DEFAULT 1 CHECK(active IN(0,1)), CHECK(0<=opens AND opens<closes AND closes<1440));
+CREATE TABLE series(id INTEGER PRIMARY KEY, owner TEXT NOT NULL REFERENCES person(code), first_date TEXT NOT NULL, last_date TEXT NOT NULL,CHECK(first_date<=last_date));
+CREATE TABLE session(id INTEGER PRIMARY KEY,case_id INTEGER NOT NULL REFERENCES dossier,room TEXT NOT NULL REFERENCES room(code),day TEXT NOT NULL,start INTEGER NOT NULL,finish INTEGER NOT NULL, state TEXT NOT NULL CHECK(state IN ('booked','ready','review','cancelled','problem')),rule INTEGER NOT NULL,CHECK(0<=start AND start<finish AND finish<1440));
+CREATE INDEX agenda ON session(room,day,state);
+CREATE TABLE member(series_id INTEGER REFERENCES series,session_id INTEGER UNIQUE NOT NULL REFERENCES session,seq INTEGER CHECK(seq>0),PRIMARY KEY(series_id,seq));

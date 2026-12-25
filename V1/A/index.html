@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Кабинет музыканта</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body data-app="A" data-theme="studio">
+    <a class="skip" href="#view">К содержанию</a>
+    <header>
+      <div class="wrap mast">
+        <strong>Такты</strong><span>Кабинет музыканта</span>
+        <div id="identity"></div>
+        <button id="refresh">Обновить</button>
+      </div>
+    </header>
+    <nav aria-label="Разделы" class="wrap">
+      <button data-page="1"><small>A1</small>Студии</button
+      ><button data-page="2"><small>A2</small>Конструктор серии</button
+      ><button data-page="3"><small>A3</small>Календарь заявок</button
+      ><button data-page="4"><small>A4</small>Ответы</button>
+    </nav>
+    <main class="wrap" id="view">
+      <div class="top">
+        <h1 id="title" tabindex="-1">Загрузка</h1>
+        <span id="status" role="status">Запрашиваем данные…</span>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <div id="content"></div>
+      <div id="journal"></div>
+    </main>
+    <footer class="wrap">
+      Учебные данные · <span id="version"></span> · Только на этом компьютере
+    </footer>
+    <dialog id="modal" aria-labelledby="question">
+      <h2 id="question"></h2>
+      <div id="details"></div>
+      <div class="row" id="answers"></div>
+    </dialog>
+    <script src="address.js"></script>
+    <script src="ui.js"></script>
+    <script src="domain.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

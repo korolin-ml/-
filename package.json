@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "ui": "python tests/browser.py"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1"
+  }
+}

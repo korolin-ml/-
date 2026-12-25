@@ -1,0 +1,11 @@
+CREATE TABLE imports(id INTEGER PRIMARY KEY,filename TEXT NOT NULL,actor TEXT NOT NULL,at TEXT NOT NULL,added INTEGER NOT NULL,skipped INTEGER NOT NULL,reason TEXT NOT NULL);
+CREATE TABLE snapshot(id INTEGER PRIMARY KEY,actor TEXT NOT NULL,at TEXT NOT NULL,day TEXT NOT NULL,filter TEXT NOT NULL,serial INTEGER NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE move(id INTEGER PRIMARY KEY,series_id INTEGER REFERENCES series,session_id INTEGER NOT NULL REFERENCES session,old_room TEXT NOT NULL REFERENCES room, new_room TEXT NOT NULL REFERENCES room,old_day TEXT NOT NULL,new_day TEXT NOT NULL,old_start INTEGER NOT NULL,new_start INTEGER NOT NULL,at TEXT NOT NULL,author TEXT NOT NULL);
+CREATE TABLE device(code TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN ('mic','desk')),title TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1 CHECK(active IN(0,1)));
+INSERT INTO device(code,kind,title)VALUES ('K1','mic','Вокальный'),('P1','desk','Основной пульт');
+CREATE TABLE task(id INTEGER PRIMARY KEY,session_id INTEGER NOT NULL REFERENCES session,needs TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN ('new','packed','review','ready','void','problem')),reason TEXT DEFAULT '');
+CREATE UNIQUE INDEX current_task ON task(session_id) WHERE state!='void';
+INSERT INTO task(session_id,needs,state) SELECT s.id,json_extract(d.payload,'$.needs'),CASE WHEN s.state='booked' THEN 'new' ELSE s.state END FROM session s JOIN dossier d ON d.id=s.case_id WHERE s.state!='cancelled';
+CREATE TABLE allocation(task_id INTEGER REFERENCES task,device TEXT REFERENCES device,checked INTEGER NOT NULL DEFAULT 0 CHECK(checked IN(0,1)), PRIMARY KEY(task_id,device));
+CREATE INDEX device_schedule ON allocation(device,task_id);
+CREATE TABLE suggestion(id INTEGER PRIMARY KEY,task_id INTEGER NOT NULL REFERENCES task,room TEXT NOT NULL REFERENCES room,day TEXT NOT NULL,start INTEGER NOT NULL,finish INTEGER NOT NULL,note TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('sent','offered','accepted','declined','void')));
